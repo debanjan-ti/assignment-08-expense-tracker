@@ -39,7 +39,11 @@ export function formatShortDate(dateStr) {
 }
 
 function escapeCsvCell(value) {
-  const str = String(value ?? '');
+  let str = String(value ?? '');
+  // Neutralize spreadsheet formula injection in Excel / Google Sheets
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -71,5 +75,5 @@ export function exportTransactionsToCsv(transactions, filename) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

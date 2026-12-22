@@ -49,7 +49,11 @@ function TransactionList({ transactions, onDelete }) {
                   type="button"
                   className="btn-delete"
                   aria-label={`Delete ${tx.title}`}
-                  onClick={() => onDelete(tx.id)}
+                  onClick={() => {
+                    if (window.confirm(`Delete "${tx.title}" (${formatINRExact(tx.amount)})?`)) {
+                      onDelete(tx.id);
+                    }
+                  }}
                 >
                   Delete
                 </button>

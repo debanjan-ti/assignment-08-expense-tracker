@@ -118,9 +118,17 @@
   color: #ffffff;
 }
 
+.btn-expense:hover {
+  background-color: #8f2828;
+}
+
 .btn-income {
   background-color: var(--income);
   color: #ffffff;
+}
+
+.btn-income:hover {
+  background-color: #145542;
 }
 
 /* Main */
@@ -168,10 +176,11 @@
 }
 
 .kpi-value {
-  font-size: 1.7rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .value-income {
@@ -266,6 +275,7 @@
 .field select:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 91, 146, 0.16);
 }
 
 .form-error {
@@ -292,7 +302,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
   margin-bottom: 0.75rem;
 }
 
@@ -309,6 +320,54 @@
 .chart-box {
   width: 100%;
   min-height: 250px;
+}
+
+.pie-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pie-box {
+  min-height: 220px;
+}
+
+.pie-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 0.75rem;
+  font-size: 0.76rem;
+}
+
+.pie-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-name {
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.legend-pct {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-empty {
@@ -404,11 +463,13 @@
 
 .tx-title-cell {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .tx-note-cell {
   font-size: 0.76rem;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .cat-badge {

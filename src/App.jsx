@@ -19,13 +19,28 @@ const ALL_CATEGORIES = Array.from(
   new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES])
 );
 
+function isValidTx(item) {
+  return (
+    item &&
+    typeof item === 'object' &&
+    typeof item.id === 'string' &&
+    (item.type === 'income' || item.type === 'expense') &&
+    typeof item.title === 'string' &&
+    typeof item.category === 'string' &&
+    typeof item.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+    typeof item.amount === 'number' &&
+    Number.isFinite(item.amount)
+  );
+}
+
 function App() {
   const [transactions, setTransactions] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed) && parsed.every(isValidTx)) return parsed;
       }
     } catch {
       // ignore storage errors
@@ -52,6 +67,12 @@ function App() {
     return Array.from(keys).sort((a, b) => b.localeCompare(a));
   }, [transactions]);
 
+  useEffect(() => {
+    if (selectedMonth !== 'ALL' && !monthOptions.includes(selectedMonth)) {
+      setSelectedMonth(getCurrentMonthKey());
+    }
+  }, [monthOptions, selectedMonth]);
+
   const monthTransactions = useMemo(() => {
     if (selectedMonth === 'ALL') return transactions;
     return transactions.filter((tx) => tx.date.startsWith(selectedMonth));
@@ -65,7 +86,8 @@ function App() {
       .filter((tx) => tx.type === 'expense')
       .reduce((sum, tx) => sum + tx.amount, 0);
     const balance = income - expense;
-    const savingsRate = income > 0 ? Math.round((balance / income) * 100) : 0;
+    const savingsRate =
+      income > 0 ? `${Math.round((balance / income) * 100)}%` : expense > 0 ? '—' : '0%';
     return { income, expense, balance, savingsRate };
   }, [monthTransactions]);
 
@@ -105,6 +127,13 @@ function App() {
   };
 
   const handleResetDemo = () => {
+    if (
+      !window.confirm(
+        'Reset all transactions back to the original sample dataset? This will replace your saved entries.'
+      )
+    ) {
+      return;
+    }
     setTransactions(buildInitialTransactions());
     setSelectedMonth(getCurrentMonthKey());
     setCategoryFilter('All');
@@ -188,7 +217,7 @@ function App() {
           </div>
           <div className="kpi-card">
             <span className="kpi-label">Savings Rate</span>
-            <strong className="kpi-value">{summary.savingsRate}%</strong>
+            <strong className="kpi-value">{summary.savingsRate}</strong>
             <span className="kpi-note">Share of income retained</span>
           </div>
         </section>

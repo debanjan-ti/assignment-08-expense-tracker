@@ -8,6 +8,13 @@ function getTodayDate() {
   ).padStart(2, '0')}`;
 }
 
+function createTxId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return `tx-${crypto.randomUUID()}`;
+  }
+  return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 function TransactionForm({ onAdd }) {
   const [type, setType] = useState('expense');
   const [title, setTitle] = useState('');
@@ -24,30 +31,36 @@ function TransactionForm({ onAdd }) {
     const nextList =
       nextType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
     setCategory(nextList[0]);
+    if (error) setError('');
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
     const numericAmount = Number(amount);
+    const roundedAmount = Math.round(numericAmount * 100) / 100;
 
     if (!title.trim()) {
       setError('Please enter a description or title.');
       return;
     }
-    if (!numericAmount || numericAmount <= 0) {
-      setError('Enter an amount greater than ₹0.');
+    if (!Number.isFinite(numericAmount) || roundedAmount < 0.01) {
+      setError('Enter a valid amount of at least ₹0.01.');
       return;
     }
-    if (!date) {
-      setError('Please pick a transaction date.');
+    if (roundedAmount > 100000000) {
+      setError('Amount exceeds the supported maximum (₹10,00,00,000).');
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      setError('Please pick a valid transaction date.');
       return;
     }
 
     onAdd({
-      id: `tx-${Date.now()}`,
+      id: createTxId(),
       type,
       title: title.trim(),
-      amount: Math.round(numericAmount * 100) / 100,
+      amount: roundedAmount,
       category,
       date,
       notes: notes.trim(),
@@ -94,6 +107,7 @@ function TransactionForm({ onAdd }) {
           <input
             id="tx-title"
             type="text"
+            aria-required="true"
             placeholder={
               type === 'expense'
                 ? 'e.g., Metro pass, Groceries'
@@ -113,8 +127,9 @@ function TransactionForm({ onAdd }) {
             <input
               id="tx-amount"
               type="number"
-              min="1"
+              min="0.01"
               step="0.01"
+              aria-required="true"
               placeholder="0"
               value={amount}
               onChange={(event) => {
@@ -129,8 +144,12 @@ function TransactionForm({ onAdd }) {
             <input
               id="tx-date"
               type="date"
+              aria-required="true"
               value={date}
-              onChange={(event) => setDate(event.target.value)}
+              onChange={(event) => {
+                setDate(event.target.value);
+                if (error) setError('');
+              }}
             />
           </div>
         </div>
